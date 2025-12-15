@@ -1,6 +1,6 @@
 <?php
+namespace Models;
 
-namespace App\Models;
 class User
 {
     private \DB\SQL $db;
@@ -10,8 +10,26 @@ class User
         $this->db = $db ?: \Base::instance()->get('DB');
     }
 
-    public function findByUsername(string $utilisateur)
+    // Recherche d’un utilisateur par son nom
+    public function findByUsername(string $username)
     {
-        return $this->db->exec("SELECT * FROM users WHERE utilisateur = ? LIMIT 1", [$utilisateur])[0] ?? null;
+        $res = $this->db->exec("SELECT * FROM utilisateur WHERE username = ?", [$username]);
+        return $res ? $res[0] : null;
+    }
+
+    // Recherche d’un utilisateur par son email
+    public function findByEmail(string $email)
+    {
+        $res = $this->db->exec("SELECT * FROM utilisateur WHERE email = ?", [$email]);
+        return $res ? $res[0] : null;
+    }
+
+    // Enregistrer un nouvel utilisateur
+    public function register(string $username, string $email, string $password)
+    {
+        $this->db->exec(
+            "INSERT INTO utilisateur (username, email, password) VALUES (?, ?, ?)",
+            [$username, $email, $password]
+        );
     }
 }
